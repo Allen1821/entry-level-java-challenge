@@ -1,43 +1,58 @@
 package com.challenge.api.controller;
 
 import com.challenge.api.model.Employee;
+import com.challenge.api.model.EmployeeImpl;
+import java.time.Instant;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 import org.springframework.http.HttpStatus;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
-/**
- * Fill in the missing aspects of this Spring Web REST Controller. Don't forget to add a Service layer.
- */
 @RestController
 @RequestMapping("/api/v1/employee")
 public class EmployeeController {
 
-    /**
-     * @implNote Need not be concerned with an actual persistence layer. Generate mock Employee models as necessary.
-     * @return One or more Employees.
-     */
+    // memory list to store employees
+    private final List<Employee> employees = new ArrayList<>();
+
+    // sample employees
+    public EmployeeController() {
+        employees.add(new EmployeeImpl(
+                UUID.randomUUID(), "Ahri", "Orb", 70000, 27, "Mid", "ahri@reliaquest.com", Instant.now()));
+
+        employees.add(new EmployeeImpl(
+                UUID.randomUUID(), "Yasuo", "Windwall", 65000, 30, "Top", "yasuo@reliaquest.com", Instant.now()));
+
+        employees.add(new EmployeeImpl(
+                UUID.randomUUID(), "Jinx", "PowPow", 72000, 25, "ADC", "jinx@reliaquest.com", Instant.now()));
+    }
+
+    // Return all employees
+    @GetMapping
     public List<Employee> getAllEmployees() {
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+        return employees;
     }
 
-    /**
-     * @implNote Need not be concerned with an actual persistence layer. Generate mock Employee model as necessary.
-     * @param uuid Employee UUID
-     * @return Requested Employee if exists
-     */
-    public Employee getEmployeeByUuid(UUID uuid) {
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+    // Return one employee by UUID
+    @GetMapping("/{uuid}")
+    public Employee getEmployeeByUuid(@PathVariable UUID uuid) {
+        for (Employee e : employees) {
+            if (e.getUuid().equals(uuid)) {
+                return e;
+            }
+        }
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Employee not found");
     }
 
-    /**
-     * @implNote Need not be concerned with an actual persistence layer.
-     * @param requestBody hint!
-     * @return Newly created Employee
-     */
-    public Employee createEmployee(Object requestBody) {
-        throw new ResponseStatusException(HttpStatus.NOT_IMPLEMENTED);
+    // Create a new employee
+    @PostMapping
+    @ResponseStatus(HttpStatus.CREATED)
+    public Employee createEmployee(@RequestBody EmployeeImpl newEmployee) {
+        newEmployee.setUuid(UUID.randomUUID());
+        newEmployee.setContractHireDate(Instant.now());
+        employees.add(newEmployee);
+        return newEmployee;
     }
 }
